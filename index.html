@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7fb">
+  <title>Daylist — To-do list</title>
+  <style>
+    :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#20243a;background:#f6f7fb;font-synthesis:none;text-rendering:optimizeLegibility}*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:48px 20px;background:radial-gradient(ellipse at 50% 0%,#e8eaff 0,transparent 55%),#f6f7fb}.app{width:min(100%,680px);margin:0 auto}.topline{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px}.brand{display:flex;align-items:center;gap:11px;font-size:15px;font-weight:750;letter-spacing:-.03em}.logo{width:37px;height:37px;display:grid;place-items:center;border-radius:12px;background:#6558e8;color:white;font-size:19px;box-shadow:0 6px 16px #6558e833}.date{font-size:13px;color:#81859a}.card{background:#fff;border:1px solid #ececf3;border-radius:22px;padding:34px;box-shadow:0 20px 60px #2930570d}.eyebrow{font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:#8075e9;margin:0 0 8px}h1{font-size:32px;letter-spacing:-.055em;margin:0 0 8px}.subtitle{color:#85899b;font-size:14px;margin:0 0 27px}.add-form{display:flex;gap:10px;margin-bottom:22px}.add-form input{flex:1;min-width:0;border:1px solid #e6e7ef;border-radius:12px;padding:14px 15px;font:inherit;font-size:14px;outline:none;transition:.2s}.add-form input:focus{border-color:#8278ec;box-shadow:0 0 0 3px #8278ec1a}.add-form input::placeholder{color:#a7a9b5}button{font:inherit;cursor:pointer}.add-button{border:0;border-radius:12px;background:#6558e8;color:white;font-size:14px;font-weight:700;padding:0 20px;transition:background .2s,transform .2s}.add-button:hover{background:#5548d5;transform:translateY(-1px)}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:14px;border-bottom:1px solid #f0f0f4}.filters{display:flex;gap:5px}.filter{border:0;background:transparent;padding:7px 10px;border-radius:8px;color:#85899b;font-size:12px;font-weight:650}.filter.active{background:#f0efff;color:#5e52dc}.remaining{font-size:12px;color:#9295a4}.list{list-style:none;padding:0;margin:0}.task{display:flex;align-items:center;gap:12px;padding:15px 3px;border-bottom:1px solid #f2f2f6;animation:enter .2s ease}.task:last-child{border-bottom:0}.check{flex:none;width:19px;height:19px;border:1.5px solid #d5d6e0;border-radius:6px;background:#fff;display:grid;place-items:center;color:#fff;transition:.18s}.check:hover{border-color:#7c71e9}.task.done .check{background:#6558e8;border-color:#6558e8}.task.done .check:after{content:"✓";font-size:13px;font-weight:800}.task-text{flex:1;min-width:0;font-size:14px;line-height:1.45;overflow-wrap:anywhere}.task.done .task-text{color:#a1a3ae;text-decoration:line-through}.delete{border:0;background:transparent;color:#b1b2bd;font-size:20px;line-height:1;padding:5px 7px;border-radius:7px;opacity:0;transition:.15s}.task:hover .delete,.delete:focus{opacity:1}.delete:hover{background:#fff0f0;color:#e35e68}.empty{text-align:center;padding:35px 10px;color:#9a9cab;font-size:13px}.empty-icon{font-size:27px;margin-bottom:8px}.footer{display:flex;justify-content:space-between;align-items:center;margin-top:18px;color:#a1a3af;font-size:11px}.clear{border:0;background:none;color:#85899b;font-size:11px}.clear:hover{color:#e35e68}.storage-note{display:flex;align-items:center;gap:6px}.storage-note:before{content:"";width:6px;height:6px;border-radius:50%;background:#56bf8b}@keyframes enter{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}@media(max-width:520px){body{padding:24px 14px}.card{padding:24px 19px;border-radius:18px}h1{font-size:28px}.date{font-size:11px}.add-button{padding:0 15px}.delete{opacity:1}}
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topline"><div class="brand"><div class="logo" aria-hidden="true">✓</div>daylist</div><time class="date" id="today"></time></header>
+    <section class="card" aria-labelledby="title">
+      <p class="eyebrow">Your personal planner</p>
+      <h1 id="title">A little progress adds up.</h1>
+      <p class="subtitle">Write it down, clear your mind, and take it one task at a time.</p>
+      <form class="add-form" id="add-form"><input id="new-task" type="text" maxlength="200" placeholder="What needs to get done?" aria-label="New task" autocomplete="off" required><button class="add-button" type="submit">＋ Add task</button></form>
+      <div class="toolbar"><nav class="filters" aria-label="Filter tasks"><button class="filter active" data-filter="all" type="button">All</button><button class="filter" data-filter="active" type="button">Active</button><button class="filter" data-filter="completed" type="button">Completed</button></nav><span class="remaining" id="remaining" aria-live="polite"></span></div>
+      <ul class="list" id="task-list" aria-label="Tasks"></ul>
+      <div class="footer"><span class="storage-note">Saved on this device</span><button class="clear" id="clear-completed" type="button">Clear completed</button></div>
+    </section>
+  </main>
+<script>
+(() => {
+  const STORAGE_KEY = 'daylist.tasks.v1';
+  const list = document.querySelector('#task-list');
+  const form = document.querySelector('#add-form');
+  const input = document.querySelector('#new-task');
+  const remaining = document.querySelector('#remaining');
+  const clearButton = document.querySelector('#clear-completed');
+  let tasks = loadTasks();
+  let filter = 'all';
+
+  function loadTasks() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      return Array.isArray(saved) ? saved.filter(t => t && typeof t.id === 'string' && typeof t.text === 'string').map(t => ({id:t.id,text:t.text,done:Boolean(t.done)})) : [];
+    } catch { return []; }
+  }
+  function save() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks)); }
+    catch { remaining.textContent = 'Could not save — browser storage is full'; }
+  }
+  function render() {
+    list.replaceChildren();
+    const visible = tasks.filter(task => filter === 'all' || (filter === 'active' ? !task.done : task.done));
+    if (!visible.length) {
+      const empty = document.createElement('li');
+      empty.className = 'empty';
+      empty.innerHTML = '<div class="empty-icon">✦</div>' + (tasks.length ? 'Nothing in this view.' : 'No tasks yet. Add one to get started!');
+      list.append(empty);
+    } else visible.forEach(task => {
+      const row = document.createElement('li'); row.className = `task${task.done ? ' done' : ''}`;
+      const toggle = document.createElement('button'); toggle.className = 'check'; toggle.type = 'button'; toggle.setAttribute('aria-label', task.done ? 'Mark as active' : 'Mark as completed');
+      toggle.addEventListener('click', () => { task.done = !task.done; save(); render(); });
+      const text = document.createElement('span'); text.className = 'task-text'; text.textContent = task.text;
+      const remove = document.createElement('button'); remove.className = 'delete'; remove.type = 'button'; remove.textContent = '×'; remove.setAttribute('aria-label', `Delete ${task.text}`);
+      remove.addEventListener('click', () => { tasks = tasks.filter(item => item.id !== task.id); save(); render(); });
+      row.append(toggle, text, remove); list.append(row);
+    });
+    const count = tasks.filter(task => !task.done).length;
+    remaining.textContent = `${count} ${count === 1 ? 'task' : 'tasks'} left`;
+    document.querySelectorAll('.filter').forEach(button => {
+      const selected = button.dataset.filter === filter;
+      button.classList.toggle('active', selected);
+      button.setAttribute('aria-pressed', String(selected));
+    });
+  }
+  form.addEventListener('submit', event => {
+    event.preventDefault(); const text = input.value.trim(); if (!text) return;
+    tasks.unshift({id: crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`, text, done:false});
+    save(); input.value = ''; filter = 'all'; render(); input.focus();
+  });
+  document.querySelectorAll('.filter').forEach(button => button.addEventListener('click', () => { filter = button.dataset.filter; render(); }));
+  clearButton.addEventListener('click', () => { tasks = tasks.filter(task => !task.done); save(); render(); });
+  document.querySelector('#today').textContent = new Intl.DateTimeFormat(undefined, {weekday:'long',month:'long',day:'numeric'}).format(new Date());
+  render();
+})();
+</script>
+</body>
+</html>
